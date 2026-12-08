@@ -1,0 +1,60 @@
+Lone Hero - polish pass (8 Dec 2026)
+====================================
+
+HOW TO SWITCH BACK
+------------------
+Tools > Polish > Use Old Look   - original map, lighting, trees, capsule enemy, invisible player
+Tools > Polish > Use New Look   - robot hero, drones, ruins/shrines, exit gate, fog, fixed trees
+Tools > Polish > Use Old UI     - original Health / Items text and buttons
+Tools > Polish > Use New UI     - new HUD, title, pause, win and lose screens
+Full undo of everything: see _Backup_Before_Polish_2026-12-08/README.txt in the project folder.
+
+CONTROLS (changed)
+------------------
+WASD move (A/D now walk sideways) - Mouse aim - LEFT CLICK shoot (hold to keep firing)
+SPACE or J jump - SHIFT sprint - ESC pause (click to continue)
+(Space used to shoot. MyPlayerBehaviour > Shoot Key can add a shoot key back.)
+
+GANTT ROWS
+----------
+Camera: smooth look + shake on damage
+  CameraBehavior: smooth follow, over-the-shoulder, stays out of walls / trees / drones,
+  shake on hits, landings and explosions, recoil kick, wider view when sprinting.
+  The old camera is still there (untick "Polish Camera").
+VFX + SFX: muzzle flash, shot sound, bullet impact
+  Glowing bullets with trails that fly to the crosshair, muzzle flash + light, sparks and dust
+  where bullets land, Kenney sounds. (LHFx, LHAudio, BulletBehavior)
+Enemy reaction: hit flash, death effect, alert/chase cue
+  Drones flash white and get knocked back, show a health bar, explode into debris.
+  They see you (line of sight), show "!" + beep, chase, wind up before hitting (dodgeable),
+  hear gunshots, search ("?") and go back to patrolling. (EnemyBehavior, LHEnemyVisual)
+Hit feedback: damage vignette, hurt sound, health bar
+  Red screen edges, hurt sound, knock-back, short invincibility (the hero blinks),
+  segmented health bar, low-health heartbeat. (GameBehavior.DamagePlayer, LHHud)
+World reaction: item spin/bob, pickup sparkle + sound
+  Power cells glow, spin, bob, sparkle and have a light beam you can see from far away;
+  pickup burst + sound + "+1". (ItemBehavior, LHItemVisual)
+UI feedback: win/loss screens, footsteps + ambient audio
+  Title, pause, win (stats + stars) and lose screens; the mouse is freed so buttons work.
+  Footsteps, jump/land sounds and a forest ambience loop.
+Map redesign: new layout, lighting, props + visual polish
+  4 power cell shrines (Statue Ruins, Column Circle, Banner Camp, Fallen Tower), 5 drones,
+  3 repair kits, an exit gate that opens when all cells are found, map edges, fog,
+  post effects (glow, colour), far trees no longer turn into brown pictures.
+
+BUG FIXES
+---------
+- The player was invisible (capsule hidden, robot mesh ~55 m away) -> new robot hero.
+- Jump worked in mid-air (ground check touched the player itself).
+- You could not aim up/down; bullets fell with gravity and could pass through enemies.
+- The enemy only noticed you when touching you; chasing stopped after one step.
+- Mouse stayed locked on the win/lose screen, so the button could not be clicked.
+- Restart set normal time speed after loading the scene (now before).
+
+EDITOR TOOLS (Tools > Polish)
+-----------------------------
+1 - Apply Game Feel, 2 - Build New Look, 3 - Build New UI (all safe to run again)
+Capture Look / Map Pictures, Write Scene Report, WebGL Test Build (-> Builds/WebGL-Test)
+Test > ... play-mode shortcuts (teleport, god mode, collect cells, F9 screenshot).
+
+CREDITS: see CREDITS.txt (Kenney CC0 models/sounds/sprites, Lilita One font - OFL).

@@ -1,0 +1,19 @@
+Lone Hero - polish pass credits
+===============================
+
+3D models (CC0, free to use), by Kenney - www.kenney.nl
+  Models/Robots/hero-*.obj      "character" from Kenney's 3D Platformer Starter Kit
+  Models/Robots/drone-*.obj     "enemy-flying" from Kenney's FPS Starter Kit
+  Models/Robots/blaster.obj     "blaster" from Kenney's FPS Starter Kit
+  Models/Arena/*.obj            Kenney "Mini Arena" (sample models in the Basic Scene Starter Kit)
+  (converted from .glb to .obj; colours come from each kit's colormap.png)
+
+Sounds (CC0), by Kenney - from the FPS, 3D Platformer, City Builder and Racing starter kits.
+  Trimmed / mixed / level-matched for this game (Resources/LHAudio). ambience.ogg is the
+  City Builder kit's ambience loop.
+
+Sprites (CC0), by Kenney: Sprites/particle.png, smoke.png, crosshair.png, hit.png, burst.png, blob_shadow.png
+
+Font: Lilita One by Juan Montoreano - SIL Open Font License 1.1 (see Fonts/OFL.txt)
+
+Effect textures in Textures/ were generated for this project.
