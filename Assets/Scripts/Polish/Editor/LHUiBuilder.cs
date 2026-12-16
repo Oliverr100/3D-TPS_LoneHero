@@ -208,8 +208,22 @@ public static class LHUiBuilder
         Place(pt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(1000, 130));
         var ps = Text(pause.transform, "Sub", "Click to continue", 38, Color.white, TextAlignmentOptions.Center, _outline);
         Place(ps.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(1000, 50));
+        pause.GetComponent<Image>().raycastTarget = false; // clicks outside the button resume the game
+        var gb = Img(pause.transform, "Graphics Button", _round, new Color(0.063f, 0.078f, 0.118f, 0.92f), true);
+        Place(gb.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -150), new Vector2(420, 70));
+        gb.raycastTarget = true;
+        var gbtn = gb.gameObject.AddComponent<Button>();
+        gbtn.targetGraphic = gb;
+        gb.gameObject.AddComponent<LHUiButton>();
+        var gl = Text(gb.transform, "Text", "GRAPHICS:  HIGH", 32, Color.white, TextAlignmentOptions.Center, _thin);
+        gl.richText = true;
+        Stretch(gl.rectTransform);
+        var gh = Text(pause.transform, "Graphics Hint", "Use LOW if the game feels slow", 22, new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.Center, _thin);
+        Place(gh.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -206), new Vector2(700, 30));
+        hud.GraphicsButton = gbtn;
+        hud.GraphicsLabel = gl;
         hud.Pause = pause.GetComponent<CanvasGroup>();
-        hud.Pause.blocksRaycasts = false;
+        hud.Pause.blocksRaycasts = true;
 
         // ---------- end screen
         var end = Overlay(root, "End Screen", 0.6f);

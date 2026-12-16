@@ -7,6 +7,8 @@ Tools > Polish > Use Old Look   - original map, lighting, trees, capsule enemy, 
 Tools > Polish > Use New Look   - robot hero, drones, ruins/shrines, exit gate, fog, fixed trees
 Tools > Polish > Use Old UI     - original Health / Items text and buttons
 Tools > Polish > Use New UI     - new HUD, title, pause, win and lose screens
+Tools > Polish > Use Classic Gameplay   - drones behave like the first polish pass (no challenge mode)
+Tools > Polish > Use Challenge Gameplay - guards, alarm, turret drones, escape wave, new stars (default)
 Full undo of everything: see _Backup_Before_Polish_2026-12-08/README.txt in the project folder.
 
 CONTROLS (changed)
@@ -42,6 +44,36 @@ Map redesign: new layout, lighting, props + visual polish
   3 repair kits, an exit gate that opens when all cells are found, map edges, fog,
   post effects (glow, colour), far trees no longer turn into brown pictures.
 
+MAP DETAIL PASS (9 Dec 2026) - "sharper, more detailed map"
+-----------------------------------------------------------
+  Part of the New Look, so Tools > Polish > Use Old Look still puts the original map back
+  (old terrain textures/paint are saved in Assets/Polish/Backup/terrain_paint_original.bytes).
+  - Terrain: new textures with normal maps (grass, dirt path, rock, flower meadow, stony grass),
+    rock only on the steepest slopes, stony grass on medium slopes, meadow patches.
+  - Swaying 3D grass (about 55,000 clumps, drawn with GPU instancing, only near the camera).
+    Script: LHGrassField, shader: Assets/Polish/Shaders/LHStylizedGrass.shader.
+  - 55 oak and poplar trees mixed into the firs, 75 boulders, 160 path pebbles, 120 bushes.
+  - Cloud shadows drifting over the ground (LHCloudShadows) and floating pollen and leaves
+    (LHAmbientMotes).
+  - Pause screen has a GRAPHICS: HIGH / LOW button (LOW = cheaper shadows, no MSAA, shorter
+    grass distance) for slower computers. The choice is remembered.
+
+CHALLENGE MODE (9 Dec 2026) - "is the core too simple?"
+-------------------------------------------------------
+  Before: you could win in ~40 s by running past every drone (player 10-14 m/s, drones 6.5 m/s),
+  so the gun hardly mattered. Challenge mode (LHChallenge on "LH Challenge Mode") adds:
+  1. Shrine guards - a drone patrols a tight 7 m ring around each power cell (sight 22 m).
+  2. Alarm + difficulty ramp - taking a cell makes every drone within 45 m hunt you for 8 s,
+     and each cell makes all drones faster (+0.8 m/s), attack sooner (x0.9) and see further (+1.5 m).
+     At 4/4 cells drones chase at 9.7 m/s - you can still outrun them by sprinting, but not by walking.
+  3. Escape wave - when the gate opens, 3 drones (2 normal + 1 turret) drop in on the path to the gate.
+     They guard it and come for you when you get within 40 m of the gate.
+  4. Turret drones (purple) - keep their distance (12 m) and fire slow glowing orbs (1 damage)
+     after a 0.6 s charge-up; step sideways to dodge. 2 on the paths + 1 in the escape wave.
+  5. Stars - Escaped / Under 3:30 / 6+ drones destroyed (shown on the win screen).
+  All numbers can be changed in the Inspector on "LH Challenge Mode" (and on each drone).
+  Drones: 5 + 2 turrets at the start, 10 in total after the escape wave.
+
 BUG FIXES
 ---------
 - The player was invisible (capsule hidden, robot mesh ~55 m away) -> new robot hero.
@@ -53,8 +85,45 @@ BUG FIXES
 
 EDITOR TOOLS (Tools > Polish)
 -----------------------------
-1 - Apply Game Feel, 2 - Build New Look, 3 - Build New UI (all safe to run again)
+1 - Apply Game Feel, 2 - Build New Look, 3 - Build New UI, 4 - Build Challenge Mode (all safe to run again)
 Capture Look / Map Pictures, Write Scene Report, WebGL Test Build (-> Builds/WebGL-Test)
-Test > ... play-mode shortcuts (teleport, god mode, collect cells, F9 screenshot).
+Test > ... play-mode shortcuts (teleport, god mode, collect cells, F9 screenshot,
+F5 test orb, F6 go to nearest cell, F7 drone report -> Temp/LHDrones.txt, F8 next turret drone).
 
 CREDITS: see CREDITS.txt (Kenney CC0 models/sounds/sprites, Lilita One font - OFL).
+
+FINAL UI PASS (16 Dec 2026)
+---------------------------
+Goal: bring the UI to the same level as Shape Survival while keeping Lone Hero's own chunky look
+(Lilita One, dark slate rounded panels, gold / green). Game rules are unchanged.
+
+Switch:  Tools > Polish > Final UI > Turn ON / Turn OFF   (OFF = exactly the previous new UI)
+Backup:  _Backup_Before_FinalUI_2026-12-16 (scripts, scene, project settings, notes)
+Setup:   Tools > Polish > Final UI > Setup   (fills Assets/Polish/Resources/LHFinalKit.asset)
+
+What was added (built from code when the scene loads, nothing saved into the scene):
+  Main menu     - real menu instead of the mission overlay: PLAY / SETTINGS / QUIT (QUIT hidden on the web),
+                  BEST RUN card (fastest escape, most drones, best stars), MISSION card, key caps row, credit.
+                  The HUD is hidden on the menu. ENTER still starts the game.
+  Mission start - MISSION START 3-2-1 with a ring and a "find the 4 power cells" card, the HUD fades in, GO!
+                  (game frozen until GO; also after PLAY AGAIN)
+  HUD extras    - LOW HEALTH chip, red ALARM! banner when the drones are alerted, BEST ESCAPE time,
+                  kill feed (drone down / power cell / repaired), markers pushed apart so they never overlap
+  Pause         - ESC (frees the mouse) shows RESUME / RESTART / SETTINGS / MAIN MENU with the run so far.
+                  RESUME grabs the mouse again ("CLICK TO PLAY" shows if the browser needs one more click).
+  Settings      - MUSIC, SOUND, MOUSE SENSITIVITY (x0.3 - x2.0), INVERT MOUSE Y, SCREEN SHAKE,
+                  OBJECTIVE MARKERS, GRAPHICS HIGH / LOW (the game's own setting). Saved in PlayerPrefs (LH_*).
+  Results       - animated card: time counts up, stars stamp in with their goals, NEW BEST TIME,
+                  compare line, TIME / CELLS / DRONES / HEALTH / ACCURACY tiles, tip on a loss,
+                  R / ENTER = play again, ESC = menu. Records saved (LH_BestTime, LH_BestStars, LH_MostDrones).
+  Music         - two layers made for the game (Assets/Polish/Resources/LHMusic, original, generated):
+                  "explore" all the time, "action" (drums + bass) fades in while drones chase or hunt you,
+                  or at low health. Quieter on the menu, ducked when paused, fades out at the end.
+  Web page      - Assets/WebGLTemplates/LoneHero: dark forest page, the 4 power cells charge up while loading.
+
+Files: Assets/Scripts/Polish/Final/ (LHFinal, LHUI, LHFinalUI, LHSettingsPanel, LHSlider, LHMusic,
+       LHFinalKit, Editor/LHFinalSetup). No existing script was changed.
+
+Testing (editor only, in play mode): F6 = alarm banner, F7 = kill feed + repair, F8 = lose 3 health,
+F9 = win now, F10 = lose now. Tools > Polish > Final UI > Test > Reset options / Pretend best time /
+Restore real best / Clear all records.

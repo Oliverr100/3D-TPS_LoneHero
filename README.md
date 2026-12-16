@@ -1,36 +1,39 @@
 <p align="center">
-  <a href="https://oliverrr100.itch.io/tps-lone-hero"><img src="https://github.com/Oliverr100/Oliverr100/raw/main/assets/card-lone-hero.webp" alt="Lone Hero gameplay: a third-person run through a low-poly forest arena." width="100%"></a>
+  <a href="https://oliverrr100.itch.io/tps-lone-hero"><img src="https://github.com/Oliverr100/Oliverr100/raw/main/assets/card-lone-hero.webp" alt="Lone Hero gameplay: a small robot hero runs down a forest path, with health, power cells, the objective and drone count on screen." width="100%"></a>
 </p>
 
 # Lone Hero
 
-A fast-paced third-person stealth and action-shooter prototype. Stranded in an isolated alien arena and vastly outnumbered, you balance tense line-of-sight stealth with high-stakes projectile combat to secure key items and find the exit. Made in Unity 2022.3 with C#.
+A third-person stealth and action shooter. Stranded in a forest arena and outnumbered by patrolling drones, you find the four power cells, open the exit gate and escape. Every cell you take sets off an alarm, so the drones get faster and sharper as you go. Made in Unity 2022.3 with C#.
 
 **[Play it in your browser on itch.io](https://oliverrr100.itch.io/tps-lone-hero)**
 
 ## How to play
 
-- **Move forward and back:** W and S, or the up and down arrows
-- **Look and turn:** mouse
-- **Jump:** J
-- **Shoot:** Space
-- **Free the mouse cursor:** Esc
-- Collect every item to win. Each enemy takes three hits.
+- **Move:** W A S D
+- **Aim:** mouse (click the game to lock the mouse)
+- **Shoot:** left click, hold to keep firing
+- **Jump:** Space or J
+- **Sprint:** Shift
+- **Pause:** Esc (settings are in the pause menu)
+- Collect all 4 power cells to open the gate, then escape through it. Repair kits give health back. Stars are for escaping, finishing under 3:30 and destroying 6 or more drones.
 
 ## How it works
 
-- `PlayerBehavior.cs` moves the player with physics, checks for ground with a small overlap sphere before allowing a jump, and fires projectiles.
-- `EnemyBehavior.cs` walks a patrol route on a NavMesh. When the player comes within range the enemy gives chase, and it goes back to patrolling once the player gets away.
-- `ItemBehavior.cs` and `GameBehavior.cs` track collected items and health, and reveal the win button once every item is found.
-- `CameraBehavior.cs` is a mouse-look third-person camera with a clamped vertical angle.
+- `PlayerBehavior.cs` moves the hero with physics, checks for ground before each jump and fires bullets toward the crosshair.
+- `EnemyBehavior.cs` walks a patrol route on a NavMesh. Drones spot you by line of sight, chase you, wind up before they hit, hear gunshots, search and go back to patrolling.
+- `ItemBehavior.cs` and `GameBehavior.cs` track power cells and health, and open the exit gate once every cell is found.
+- `CameraBehavior.cs` is a smooth over-the-shoulder camera that stays out of walls and trees and shakes on hits.
+- `Scripts/Polish` holds the polish: Challenge Mode (shrine guards, alarms, turret drones and an escape wave), effects and sounds, the detailed map (terrain with normal maps, about 55,000 grass clumps drawn with GPU instancing, a custom grass shader) and a Graphics High / Low option.
+- `Scripts/Polish/Final` builds the final UI from code: the main menu with your best run, a MISSION START countdown, alarm banner, kill feed, pause and settings menus (sensitivity, invert Y, shake, markers, graphics), an animated results card and music that switches to an action layer during chases. **Tools > Polish** switches between the old and new versions.
 
 ## Built with
 
-Unity 2022.3 LTS (2022.3.62f3), C#, the NavMesh system and TextMesh Pro.
+Unity 2022.3 LTS (2022.3.62f3), C#, the Universal Render Pipeline, the NavMesh system and TextMesh Pro. Models and sounds by Kenney (CC0), see `Assets/Polish/CREDITS.txt`.
 
 ## Open the project
 
-Clone the repo, add the folder in Unity Hub and open it with Unity 2022.3.62f3.
+Clone the repo, add the folder in Unity Hub and open it with Unity 2022.3.62f3. The newest build is on [itch.io](https://oliverrr100.itch.io/tps-lone-hero).
 
 ---
 

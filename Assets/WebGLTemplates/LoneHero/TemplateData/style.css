@@ -1,0 +1,63 @@
+@font-face { font-family: "Lilita"; src: url("lilita.woff2") format("woff2"); }
+
+:root {
+  --gold: #ffd15c;
+  --green: #7cf06a;
+  --ink: #0a0d14;
+  --panel: rgba(16, 20, 30, 0.9);
+  --dim: rgba(255, 255, 255, 0.6);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #07090e; color: #fff;
+  font-family: "Lilita", "Arial Black", sans-serif; }
+
+#lh-bg { position: fixed; inset: -40px; z-index: 0; pointer-events: none;
+  background: radial-gradient(70% 60% at 50% 30%, rgba(30, 60, 40, 0.35), rgba(6, 8, 14, 0.94) 75%), url("bg_blur.jpg") center / cover; }
+
+.o { -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
+
+#lh-header { position: relative; z-index: 1; text-align: center; padding: 12px 0 8px; }
+#lh-title { font-size: clamp(30px, 6.4vh, 66px); line-height: 1; color: var(--gold);
+  -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 0 5px 0 rgba(0, 0, 0, 0.45); }
+#lh-sub { margin-top: 4px; font-size: clamp(12px, 1.9vh, 19px); color: var(--dim); letter-spacing: 0.03em; }
+
+#unity-container { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+#lh-frame { position: relative; width: min(94vw, calc((100vh - 215px) * 16 / 9)); aspect-ratio: 16 / 9;
+  border-radius: 20px; overflow: hidden; border: 3px solid rgba(255, 209, 92, 0.5); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); background: #0b0f16; }
+#unity-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #0b0f16; }
+#unity-canvas:focus { outline: none; }
+
+#unity-loading-bar { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh;
+  background: linear-gradient(rgba(6, 8, 14, 0.5), rgba(6, 8, 14, 0.62)), url("bg.jpg") center / cover; transition: opacity 0.45s ease; }
+#unity-loading-bar.done { opacity: 0; }
+#lh-load-title { font-size: clamp(40px, 11vh, 120px); line-height: 1; color: var(--gold);
+  -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; text-shadow: 0 7px 0 rgba(0, 0, 0, 0.45); }
+#lh-load-sub { font-size: clamp(14px, 2.8vh, 30px); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+#lh-cells { display: flex; gap: clamp(14px, 2.4vw, 30px); margin: 2.4vh 0 0.6vh; }
+#lh-cells .cell { position: relative; width: clamp(26px, 3.4vw, 46px); aspect-ratio: 46 / 68; background: url("cell_off.png") center / contain no-repeat; }
+#lh-cells .cell i { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: url("cell_on.png") bottom / 100% auto no-repeat;
+  transition: height 0.25s ease; }
+#lh-cells .cell.full { filter: drop-shadow(0 0 10px rgba(124, 240, 106, 0.85)); }
+#lh-load-pct { font-size: clamp(20px, 4.6vh, 44px); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
+#lh-tip { font-size: clamp(12px, 2.3vh, 24px); color: var(--dim); padding: 0 20px; text-align: center; }
+#lh-tip.show { animation: lh-tip 0.5s ease; }
+@keyframes lh-tip { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); display: none; z-index: 5; }
+#unity-warning div { padding: 10px 16px; margin-bottom: 6px; border-radius: 12px; background: var(--panel); border: 2px solid var(--gold); font-size: 18px; }
+#unity-warning .lh-error { border-color: #ff5555; }
+
+#unity-footer { display: flex; align-items: center; justify-content: center; gap: 28px; margin-top: 12px; flex-wrap: wrap; }
+#lh-keys { display: flex; align-items: center; gap: 6px; }
+#lh-keys .k { display: inline-block; min-width: 38px; padding: 4px 10px 6px; text-align: center; font-size: 18px; line-height: 1;
+  background: rgba(16, 20, 30, 0.92); border: 2px solid rgba(255, 255, 255, 0.25); border-bottom-width: 4px; border-radius: 8px; }
+#lh-keys b { font-weight: 400; font-size: 19px; margin: 0 14px 0 4px; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+#unity-fullscreen-button { display: flex; align-items: center; gap: 8px; cursor: pointer; font-family: inherit; font-size: 18px; color: #fff;
+  padding: 6px 14px 8px; background: rgba(16, 20, 30, 0.92); border: 2px solid rgba(255, 209, 92, 0.55); border-bottom-width: 4px; border-radius: 10px; }
+#unity-fullscreen-button svg { width: 20px; height: 20px; fill: none; stroke: var(--gold); stroke-width: 2.4; }
+#unity-fullscreen-button:hover { transform: translateY(-2px); border-color: var(--gold); }
+#lh-credit { margin-top: 8px; font-size: 16px; color: var(--dim); }
+
+.unity-mobile #lh-frame { width: 100vw; border-radius: 0; border-width: 0; }
+.unity-mobile #unity-footer, .unity-mobile #lh-credit { display: none; }

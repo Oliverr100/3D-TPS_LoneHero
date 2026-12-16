@@ -42,7 +42,7 @@ public static class LHTestMenu
         if (CameraBehavior.Instance != null) CameraBehavior.Instance.SnapTo(yaw - 4f, 6f);
     }
 
-    [MenuItem("Tools/Polish/Test/Go to the nearest power cell")]
+    [MenuItem("Tools/Polish/Test/Go to the nearest power cell _F6")]
     static void GoCell()
     {
         if (!Application.isPlaying) return;
@@ -61,6 +61,58 @@ public static class LHTestMenu
         // stand in the open middle of its patrol area (shrines have no trees), looking at it
         Vector3 c = e.PatrolRoute != null ? e.PatrolRoute.position : e.transform.position;
         PlaceAt(c + new Vector3(0f, 0f, -4f), e.transform.position);
+    }
+
+    [MenuItem("Tools/Polish/Test/Go to the nearest turret drone _F8")]
+    static void GoTurret()
+    {
+        if (!Application.isPlaying) return;
+        var p = Player;
+        // each press goes to the next turret drone
+        var all = Object.FindObjectsOfType<EnemyBehavior>().Where(i => i.Ranged).OrderBy(i => i.name).ToArray();
+        if (all.Length == 0) return;
+        var e = all[(_turret++) % all.Length];
+        // stand on the path 14 m from it, on the side of the nearest power cell, looking at it
+        var cell = Object.FindObjectsOfType<ItemBehavior>().OrderBy(i => Vector3.Distance(i.transform.position, e.transform.position)).FirstOrDefault();
+        Vector3 dir = cell != null ? cell.transform.position - e.transform.position : Vector3.back;
+        dir.y = 0f;
+        dir.Normalize();
+        PlaceAt(e.transform.position + dir * 14f, e.transform.position);
+    }
+
+    [MenuItem("Tools/Polish/Test/Fire a test orb across the view _F5")]
+    static void TestOrb()
+    {
+        if (!Application.isPlaying || Camera.main == null) return;
+        Transform cam = Camera.main.transform;
+        Vector3 target = cam.position + cam.forward * 9f;
+        Vector3 from = target + cam.right * 9f + cam.forward * 3f;
+        LHOrb.Spawn(from, (target - cam.right * 9f) - from, 9f, 0, new Color(0.78f, 0.4f, 1f), null);
+    }
+
+    [MenuItem("Tools/Polish/Test/Write drone report _F7")]
+    static void DroneReport()
+    {
+        if (!Application.isPlaying) return;
+        var gm = GameBehavior.Instance;
+        var p = Player;
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("time " + gm.PlayTime.ToString("F1") + "  hp " + gm.HP + "  cells " + gm.Items + "/" + gm.MaxItems
+                      + "  drones down " + gm.EnemiesDefeated + "/" + gm.EnemiesTotal
+                      + "  challenge " + LHChallenge.Active + "  threat " + (LHChallenge.Current != null ? LHChallenge.Current.Threat : 0)
+                      + "  player " + (p != null ? p.transform.position.ToString("F0") : "-")
+                      + "  orbs fired " + LHOrb.Fired + " hit " + LHOrb.Hits);
+        foreach (var e in Object.FindObjectsOfType<EnemyBehavior>().OrderBy(i => i.name))
+        {
+            float d = p != null ? Vector3.Distance(e.transform.position, p.transform.position) : 0f;
+            sb.AppendLine(e.name.PadRight(24) + " " + e.CurrentState.ToString().PadRight(7) + (e.Ranged ? " TURRET" : " melee ")
+                          + " hunt=" + (e.IsHunting ? "Y" : "n") + " chase=" + e.ChaseSpeed.ToString("F1")
+                          + " cd=" + e.AttackCooldown.ToString("F2") + "/" + e.RangedCooldown.ToString("F2")
+                          + " sight=" + e.SightRange.ToString("F0") + " lives=" + e.EnemyLives
+                          + " dist=" + d.ToString("F1") + " pos=" + e.transform.position.ToString("F0"));
+        }
+        System.IO.File.WriteAllText("Temp/LHDrones.txt", sb.ToString());
+        Debug.Log("[Polish test] drone report written to Temp/LHDrones.txt\n" + sb);
     }
 
     [MenuItem("Tools/Polish/Test/Go to the exit gate")]
@@ -143,7 +195,7 @@ public static class LHTestMenu
         new GameObject("FX showcase").AddComponent<LHFxShowcase>();
     }
 
-    static int _shot;
+    static int _shot, _turret;
 
     [MenuItem("Tools/Polish/Test/Save screenshot _F9")]
     static void Screenshot()

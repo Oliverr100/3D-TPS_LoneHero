@@ -343,7 +343,8 @@ public class CameraBehavior : MonoBehaviour
         }
 
         // POLISH: click the game to grab the mouse again (only while playing)
-        if (Cursor.lockState != CursorLockMode.Locked && Input.GetMouseButtonDown(0) && GameBehavior.IsPlaying)
+        bool overUi = UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
+        if (Cursor.lockState != CursorLockMode.Locked && Input.GetMouseButtonDown(0) && GameBehavior.IsPlaying && !overUi)
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;

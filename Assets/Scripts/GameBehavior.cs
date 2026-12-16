@@ -179,6 +179,13 @@ public class GameBehavior : MonoBehaviour
         UpdateScene("Repaired! +" + amount + " health");
     }
 
+    /// <summary>POLISH (challenge mode): extra drones joined the fight, so the "drones down" total grows.</summary>
+    public void AddEnemies(int count)
+    {
+        EnemiesTotal += count;
+        EnemiesChanged?.Invoke();
+    }
+
     public void EnemyDefeated(EnemyBehavior e)
     {
         EnemiesDefeated++;

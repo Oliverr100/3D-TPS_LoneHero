@@ -186,8 +186,11 @@ public static class LHLookBuilder
                 if ((new Vector2(w.x - c.x, w.z - c.y)).sqrMagnitude < c.z * c.z) { clear = true; break; }
             if (clear) removed++; else newTrees.Add(t);
         }
-        st.NewTrees = newTrees.ToArray();
         _log.AppendLine("trees removed for the new buildings: " + removed + " of " + st.OldTrees.Length);
+
+        // detail pass: terrain textures, extra trees, rocks, bushes, grass, cloud shadows, pollen
+        LHDetailBuilder.Build(st, root.transform, _terrain, _clearings, newTrees, _log);
+        st.NewTrees = newTrees.ToArray();
 
         st.MapRoot = root;
         st.NewOnlyObjects = newOnly.ToArray();
@@ -282,17 +285,34 @@ public static class LHLookBuilder
             // far trees used to turn into brown flat pictures 50 m away; keep the real 3D trees much further
             _terrain.treeBillboardDistance = newLook ? 400f : st.OldBillboardDistance;
             _terrain.treeMaximumFullLODCount = newLook ? 600 : st.OldFullLodCount;
+            TerrainData td = _terrain.terrainData;
             var recs = newLook ? st.NewTrees : st.OldTrees;
-            if (recs != null && recs.Length > 0)
+            GameObject[] protos = st.DetailBuilt ? (newLook ? st.NewTreePrefabs : st.OldTreePrefabs) : null;
+            bool growing = protos != null && protos.Length > td.treePrototypes.Length;
+            if (protos != null && growing) SetPrototypes(td, protos);
+            if (recs != null && recs.Length > 0) td.SetTreeInstances(recs.Select(FromRec).ToArray(), true);
+            if (protos != null && !growing) SetPrototypes(td, protos);
+            if (st.DetailBuilt)
             {
-                _terrain.terrainData.SetTreeInstances(recs.Select(FromRec).ToArray(), true);
-                _terrain.Flush();
-                EditorUtility.SetDirty(_terrain.terrainData);
+                TerrainLayer[] layers = newLook ? st.NewTerrainLayers : st.OldTerrainLayers;
+                float[,,] paint = LHDetailBuilder.LoadAlpha(newLook ? st.NewAlphaPath : st.OldAlphaPath);
+                if (layers != null && layers.Length > 0 && paint != null && paint.GetLength(2) == layers.Length)
+                {
+                    td.terrainLayers = layers;
+                    td.SetAlphamaps(0, 0, paint);
+                }
+                else Debug.LogWarning("[Polish] Terrain paint file missing - terrain textures not switched.");
+                _terrain.heightmapPixelError = newLook ? 1.5f : st.OldPixelError;
+                _terrain.drawInstanced = newLook || st.OldDrawInstanced;
             }
+            _terrain.Flush();
+            EditorUtility.SetDirty(td);
             EditorUtility.SetDirty(_terrain);
         }
         st.NewLookActive = newLook;
         EditorUtility.SetDirty(st);
+        // challenge mode only exists on the new map
+        LHChallengeBuilder.FollowLook(newLook);
     }
 
     // ------------------------------------------------------------------ materials
@@ -664,6 +684,12 @@ public static class LHLookBuilder
     }
 
     // ------------------------------------------------------------------ trees
+
+    static void SetPrototypes(TerrainData td, GameObject[] prefabs)
+    {
+        td.treePrototypes = prefabs.Where(p => p != null).Select(p => new TreePrototype { prefab = p }).ToArray();
+        td.RefreshPrototypes();
+    }
 
     static LHLookState.TreeRec ToRec(TreeInstance t)
     {

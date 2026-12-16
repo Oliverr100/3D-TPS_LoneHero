@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lone Hero | {{{ PRODUCT_NAME }}}</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="lh-bg"></div>
+
+    <header id="lh-header">
+      <div id="lh-title">LONE HERO</div>
+      <div id="lh-sub">Stranded in the forest arena. Outnumbered. Alone.</div>
+    </header>
+
+    <main id="unity-container" class="unity-desktop">
+      <div id="lh-frame">
+        <canvas id="unity-canvas" width={{{ WIDTH }}} height={{{ HEIGHT }}} tabindex="-1"></canvas>
+
+        <div id="unity-loading-bar">
+          <div id="lh-load-title">LONE HERO</div>
+          <div id="lh-load-sub">Stranded in the forest arena. Outnumbered. Alone.</div>
+          <div id="lh-cells">
+            <div class="cell"><i></i></div><div class="cell"><i></i></div><div class="cell"><i></i></div><div class="cell"><i></i></div>
+          </div>
+          <div id="unity-progress-bar-empty" style="display:none"><div id="unity-progress-bar-full"></div></div>
+          <div id="lh-load-pct">CHARGING&nbsp; 0%</div>
+          <div id="lh-tip">Tip: hold SHIFT to sprint between cover</div>
+        </div>
+
+        <div id="unity-warning"> </div>
+      </div>
+
+      <footer id="unity-footer">
+        <div id="lh-keys">
+          <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span><b>MOVE</b>
+          <span class="k">LEFT CLICK</span><b>SHOOT</b>
+          <span class="k">SPACE</span><b>JUMP</b>
+          <span class="k">SHIFT</span><b>SPRINT</b>
+        </div>
+        <button id="unity-fullscreen-button" type="button" title="Fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+          FULLSCREEN
+        </button>
+      </footer>
+      <div id="lh-credit">Click the game to lock the mouse &middot; ESC to pause &middot; a game by Oliver Tong</div>
+    </main>
+
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        div.className = type == 'error' ? 'lh-error' : (type == 'warning' ? 'lh-warn' : 'lh-info');
+        warningBanner.appendChild(div);
+        if (type != 'error') {
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+        workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if MEMORY_FILENAME
+        memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: unityShowBanner,
+      };
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+      }
+
+      var tips = [
+        "Tip: hold SHIFT to sprint between cover",
+        "Tip: follow the green beams of light to the power cells",
+        "Tip: every power cell you take sets off an alarm",
+        "Tip: repair kits give you health back",
+        "Tip: ESC pauses - settings are in there too"
+      ];
+      var tipIndex = 0;
+      var tipTimer = setInterval(function () {
+        tipIndex = (tipIndex + 1) % tips.length;
+        var el = document.querySelector("#lh-tip");
+        el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+        el.textContent = tips[tipIndex];
+      }, 2600);
+
+      var cells = document.querySelectorAll("#lh-cells .cell i");
+      function charge(p) {
+        for (var i = 0; i < cells.length; i++) {
+          var part = Math.max(0, Math.min(1, p * 4 - i));
+          cells[i].style.height = Math.round(part * 100) + "%";
+          cells[i].parentNode.classList.toggle("full", part >= 1);
+        }
+      }
+
+      document.querySelector("#unity-loading-bar").style.display = "flex";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          var p = Math.round(100 * progress);
+          document.querySelector("#unity-progress-bar-full").style.width = p + "%";
+          charge(progress);
+          document.querySelector("#lh-load-pct").innerHTML = "CHARGING&nbsp; " + p + "%";
+        }).then((unityInstance) => {
+          clearInterval(tipTimer);
+          var bar = document.querySelector("#unity-loading-bar");
+          bar.classList.add("done");
+          setTimeout(function () { bar.style.display = "none"; }, 450);
+          document.querySelector("#unity-fullscreen-button").onclick = () => {
+            unityInstance.SetFullscreen(1);
+          };
+          canvas.focus();
+        }).catch((message) => {
+          unityShowBanner(message, 'error');
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

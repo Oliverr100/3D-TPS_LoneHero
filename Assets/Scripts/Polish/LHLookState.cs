@@ -49,4 +49,12 @@ public class LHLookState : MonoBehaviour
     public float OldBillboardDistance;
     public int OldFullLodCount;
     public TreeRec[] OldTrees, NewTrees;
+
+    [Header("terrain detail pass (textures, tree kinds)")]
+    public bool DetailBuilt;
+    public TerrainLayer[] OldTerrainLayers, NewTerrainLayers;
+    public string OldAlphaPath, NewAlphaPath;
+    public GameObject[] OldTreePrefabs, NewTreePrefabs;
+    public float OldPixelError;
+    public bool OldDrawInstanced;
 }

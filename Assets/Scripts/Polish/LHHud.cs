@@ -44,6 +44,8 @@ public class LHHud : MonoBehaviour
     public Sprite DiamondSprite, ArrowSprite;
 
     [Header("Screens")]
+    public Button GraphicsButton;
+    public TMP_Text GraphicsLabel;
     public CanvasGroup Intro;
     public Button StartButton;
     public CanvasGroup Pause;
@@ -94,6 +96,7 @@ public class LHHud : MonoBehaviour
 
     void Awake()
     {
+        LHGraphicsQuality.ApplySaved();
         if (Game == null) Game = FindObjectOfType<GameBehavior>();
         if (Player == null) Player = FindObjectOfType<MyPlayerBehaviour>();
     }
@@ -130,6 +133,8 @@ public class LHHud : MonoBehaviour
         if (MessageLine != null) MessageLine.alpha = 0f;
         if (StartButton != null) StartButton.onClick.AddListener(StartGame);
         if (EndButton != null) EndButton.onClick.AddListener(Restart);
+        if (GraphicsButton != null) GraphicsButton.onClick.AddListener(ToggleGraphics);
+        UpdateGraphicsLabel();
         _lastShotsHit = GameBehavior.ShotsHit;
         OnItems(Game != null ? Game.Items : 0, Game != null ? Game.MaxItems : 4);
         OnEnemies();
@@ -165,6 +170,18 @@ public class LHHud : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
         ShowToast("FIND THE POWER CELLS!", "Follow the green beams of light", Green);
+    }
+
+    public void ToggleGraphics()
+    {
+        LHAudio.Play("ui_click", 1f, 0f);
+        LHGraphicsQuality.Toggle();
+        UpdateGraphicsLabel();
+    }
+
+    private void UpdateGraphicsLabel()
+    {
+        if (GraphicsLabel != null) GraphicsLabel.text = "GRAPHICS:  " + (LHGraphicsQuality.IsHigh ? "<color=#7CF06A>HIGH</color>" : "<color=#FFD15C>LOW</color>");
     }
 
     public void Restart()
@@ -230,7 +247,8 @@ public class LHHud : MonoBehaviour
     private void OnEnemies()
     {
         if (Game == null || DronesValue == null) return;
-        DronesValue.text = Game.EnemiesDefeated + " / " + Mathf.Max(Game.EnemiesTotal, Game.EnemiesDefeated);
+        int total = Mathf.Max(Game.EnemiesTotal, Game.EnemiesDefeated);
+        DronesValue.text = total >= 10 ? Game.EnemiesDefeated + "/" + total : Game.EnemiesDefeated + " / " + total;
         if (Game.EnemiesDefeated > 0) _dronePopTime = Time.unscaledTime;
     }
 
@@ -255,6 +273,20 @@ public class LHHud : MonoBehaviour
         if (EndStars != null)
         {
             bool[] earned = { won, Game != null && Game.HP * 2 >= Game.MaxHP, Game != null && Game.EnemiesDefeated >= 3 };
+            LHChallenge ch = LHChallenge.Active ? LHChallenge.Current : null;
+            if (ch != null && Game != null)
+            {
+                // challenge mode: stars for escaping, beating the par time and destroying drones
+                earned = new[] { won, won && Game.PlayTime <= ch.ParTime, Game.EnemiesDefeated >= ch.StarDrones };
+                if (won && EndSub != null)
+                {
+                    EndSub.enableAutoSizing = true;
+                    EndSub.fontSizeMin = 18f;
+                    EndSub.fontSizeMax = 33f;
+                    EndSub.text = StarGoal(earned[0], "Escaped") + "   \u00b7   " + StarGoal(earned[1], "Under " + FormatTime(ch.ParTime))
+                                  + "   \u00b7   " + StarGoal(earned[2], ch.StarDrones + "+ drones down");
+                }
+            }
             for (int i = 0; i < EndStars.Length; i++)
             {
                 if (EndStars[i] == null) continue;
@@ -265,6 +297,11 @@ public class LHHud : MonoBehaviour
         if (EndButtonText != null) EndButtonText.text = won ? "PLAY AGAIN" : "TRY AGAIN";
         if (EndButtonImage != null) EndButtonImage.color = won ? Gold : new Color(1f, 0.55f, 0.43f);
         if (Pause != null) Pause.gameObject.SetActive(false);
+    }
+
+    private static string StarGoal(bool earned, string text)
+    {
+        return earned ? "<color=#FFD15C>" + text + "</color>" : "<color=#FFFFFF59>" + text + "</color>";
     }
 
     public void ShowToast(string title, string sub, Color color)

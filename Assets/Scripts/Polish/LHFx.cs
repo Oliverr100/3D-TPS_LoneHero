@@ -208,6 +208,13 @@ public static class LHFx
         }
     }
 
+    /// <summary>A short glowing puff - used for the turret orb's tail and its charge-up.</summary>
+    public static void Trail(Vector3 pos, Color color, float size)
+    {
+        Host.GetHashCode();
+        Emit(_glow, pos + Random.insideUnitSphere * 0.05f, Random.insideUnitSphere * 0.3f, size, 0.28f, color);
+    }
+
     public static void Ring(Vector3 pos, float size, float life, Color color)
     {
         Host.GetHashCode();
