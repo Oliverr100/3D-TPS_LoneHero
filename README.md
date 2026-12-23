@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://oliverrr100.itch.io/tps-lone-hero"><img src="https://github.com/Oliverr100/Oliverr100/raw/main/assets/card-lone-hero.webp" alt="Lone Hero gameplay: a small robot hero runs down a forest path, with health, power cells, the objective and drone count on screen." width="100%"></a>
+  <a href="https://oliverrr100.itch.io/tps-lone-hero"><picture><source type="image/avif" srcset="https://github.com/Oliverr100/Oliverr100/raw/main/assets/card-lone-hero.avif"><img src="https://github.com/Oliverr100/Oliverr100/raw/main/assets/card-lone-hero.webp" alt="Lone Hero gameplay: a small robot hero sprints through a forest, grabs a power cell, sets off the alarm and destroys the drone that attacks." width="100%"></picture></a>
 </p>
 
 # Lone Hero
