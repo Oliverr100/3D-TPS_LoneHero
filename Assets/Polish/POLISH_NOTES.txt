@@ -9,7 +9,7 @@ Tools > Polish > Use Old UI     - original Health / Items text and buttons
 Tools > Polish > Use New UI     - new HUD, title, pause, win and lose screens
 Tools > Polish > Use Classic Gameplay   - drones behave like the first polish pass (no challenge mode)
 Tools > Polish > Use Challenge Gameplay - guards, alarm, turret drones, escape wave, new stars (default)
-Full undo of everything: see _Backup_Before_Polish_2026-12-08/README.txt in the project folder.
+Full undo of everything: the game before the polish is in the GitHub history (commit "Recheck", 14 Oct 2026).
 
 CONTROLS (changed)
 ------------------
