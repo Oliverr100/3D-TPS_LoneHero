@@ -33,7 +33,7 @@ Unity 2022.3 LTS (2022.3.62f3), C#, the Universal Render Pipeline, the NavMesh s
 
 ## Open the project
 
-Clone the repo, add the folder in Unity Hub and open it with Unity 2022.3.62f3. The newest build is on [itch.io](https://oliverrr100.itch.io/tps-lone-hero).
+Use **Code > Download ZIP** (about 80 MB), unzip it, add the folder in Unity Hub and open it with Unity 2022.3.62f3. Cloning works too, but it also downloads more than 2 GB of old history. The newest build is on [itch.io](https://oliverrr100.itch.io/tps-lone-hero).
 
 ---
 
